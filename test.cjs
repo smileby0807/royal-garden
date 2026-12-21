@@ -1,0 +1,97 @@
+const fs=require('fs'),assert=require('node:assert/strict')
+const source=fs.readFileSync(__dirname+'/puzzle.js','utf8')
+const {make,options,play,hint,matches,cleared}=new Function(source+';return {make,options,play,hint,matches,cleared}')()
+let boards=new Set()
+for(let n=1;n<=300;n++){
+ let g=make(n)
+ assert.equal(matches(g.b).length,0)
+ assert(options(g.b).length)
+ boards.add(JSON.stringify(g.b))
+ while(g.moves>0&&!cleared(g)){
+  let move=hint(g);assert(move);let steps=play(g,...move)
+  assert(steps.length>0)
+  assert(!g.b.includes(-1));assert(!matches(g.b).length)
+  assert.equal(g.goal[10]||0,g.b.filter(v=>v===10).length)
+  assert.equal(g.goal[11]||0,g.ice.filter(Boolean).length)
+  assert.equal(g.goal[17]||0,g.keys.length)
+  assert.equal(Object.keys(g.blocks).length,g.goal[10]||0)
+ }
+ assert(cleared(g),'Stage '+n)
+}
+assert.equal(boards.size,300)
+let patterns=[[16,[16,17,18,19]],[6,[0,8,16,24]],[7,[0,1,2,8,16]],[7,[0,1,2,9,17]],[8,[1,9,17,25,33]],[9,[17,18,25,26]]]
+for(let [type,idx] of patterns){
+ let b=Array(64).fill(10);idx.forEach(i=>b[i]=0)
+ assert.equal(matches(b)[0].kind,type)
+}
+let first=make(1);assert.deepEqual(play(first,35,27)[0].create,[[27,8]])
+assert.equal(first.b[27],8)
+let used=play(first,27,28)[0]
+assert(used.before.every((v,i)=>v!==0||used.hit.includes(i)))
+for(let a of [6,7,8,9,16,24,25,26])for(let b of [6,7,8,9,16,24,25,26]){
+ let g=make(1);g.b[27]=a;g.b[28]=b
+ let e=play(g,27,28)[0]
+ assert(e.hit.includes(27)&&e.hit.includes(28))
+ if(a===8&&b===8)assert.equal(e.hit.length,64)
+ assert(!matches(g.b).length)
+}
+console.log('PASS - 300 unique stages, 6 base shapes, rainbow tutorial, 64 ordered special pairs')
+const {addBlock,options:legal}=new Function(source+';return {addBlock,options}')()
+for(let [kind,hp] of [['crate',3],['safe',4],['wall',5]]){
+ let g=make(1)
+ addBlock(g,27,kind)
+ while(hp){
+  let e=play(g,27,27,true)[0]
+  assert.equal(e.blocks[27].hp,hp--)
+  assert.equal(e.nextBlocks[27]?.hp||0,hp)
+  assert.equal(e.goal[10],Number(hp>0))
+ }
+}
+let frost=make(1)
+frost.ice[27]=2;frost.goal[11]=1
+let frozen=play(frost,27,27,true)[0]
+assert.equal(frozen.nextIce[27],1)
+assert.equal(frozen.goal[11],1)
+let shield=make(1)
+addBlock(shield,27,'shield')
+play(shield,26,26,true)
+assert(shield.blocks[27])
+shield.b[26]=16
+play(shield,26,26)
+assert(!shield.blocks[27])
+let chest=make(1)
+addBlock(chest,27,'chest')
+chest.keys=[1,2];chest.goal[17]=2
+play(chest,27,27,true)
+assert(chest.blocks[27])
+play(chest,1,1,true)
+assert(chest.blocks[27])
+play(chest,2,2,true)
+assert(!chest.blocks[27])
+let vine=make(81)
+assert(legal(vine.b).some(pair=>play(structuredClone(vine),...pair).some(e=>e.grow!=null)))
+for(let n=191;n<=203;n++)assert.equal(new Set(Object.values(make(n).blocks).map(x=>x.kind)).size,7)
+console.log('PASS - durability, ice, shield, keys, vine and final stages')
+for(let [id,shape] of [[24,[0,1,2,3,9,17]],[24,[0,1,2,3,8,16]],[25,[0,1,2,3,4,5]],[25,[0,8,16,24,32,40]],[26,[0,1,2,3,9,17,25]]]){
+ let board=Array(64).fill(10)
+ shape.forEach(i=>board[i]=1)
+ assert.equal(matches(board)[0].kind,id)
+}
+for(let id of [24,25,26]){
+ let g=make(1)
+ g.b[27]=id
+ let e=play(g,27,27)[0]
+ if(id===25){
+  let colors=new Set(e.hit.map(k=>e.before[k]).filter(x=>x<6))
+  assert.equal(colors.size,2)
+  assert(e.before.every((x,i)=>!colors.has(x)||e.hit.includes(i)))
+ }else assert.equal(e.hit.length,id===24?49:64)
+ let demo=make(id+177)
+ play(demo,36,35)
+ let k=demo.b.indexOf(id)
+ assert(k>=0)
+ play(demo,k,k)
+ while(!cleared(demo)&&demo.moves>0)play(demo,...hint(demo))
+ assert(cleared(demo))
+}
+console.log('PASS - new shapes, radii, two colors, tutorial direct activation')
