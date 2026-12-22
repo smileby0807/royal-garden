@@ -180,7 +180,7 @@ function mapPage(page=Math.floor((maxStage()-1)/20)){
  for(let i=page*20+1;i<=page*20+20;i++)html+=i>unlocked?'<button disabled class="'+(i%10?'':i%50?'orange':'pink')+'">'+i+'</button>':btn(i+(D.won[i]?'<small>★</small>':''),'begin('+i+')',D.won[i]?'green':i%10?'':i%50?'orange':'pink')
  modal('스테이지',html+'</div>')
 }
-function settings(){modal('설정',btn('음악 · 효과음　'+(D.sound?'켜짐':'꺼짐'),'toggle()')+btn('게임 설명서','guide()')+'<p>Royal Garden 1.1.0　·　Made by Arizin</p>')}
+function settings(){modal('설정',btn('음악 · 효과음　'+(D.sound?'켜짐':'꺼짐'),'toggle()')+btn('게임 설명서','guide()')+'<p>Royal Garden 1.1.1　·　Made by Arizin</p>')}
 function toggle(){D.sound=!D.sound;soundOn();note(880);save();G?pause():settings()}
 function guide(){
  if(busy)return
