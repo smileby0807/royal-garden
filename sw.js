@@ -1,4 +1,4 @@
-const version='arizin-royal-garden-2000-v3'
+const version='arizin-royal-garden-2000-v4'
 const assets=['./','./index.html','./garden.js','./puzzle.js','./garden.png','./gems.png','./decor.png','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)

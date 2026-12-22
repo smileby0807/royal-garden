@@ -416,10 +416,25 @@ function settle(g){
  }
  return falls
 }
-function play(g,i,j,tool=false){
+// Resolve the winning board without gravity. Reserve each power's original
+// cell until its own burst, even if an earlier blast crosses that cell.
+function scoreTargets(n){
+ const top=n<=20?2500:n<=50?3700:n<=300?4200:4200+Math.floor((n-301)/150)*100
+ return [Math.round(top*.3/10)*10,Math.round(top*.7/10)*10,top]
+}
+function rating(n,score,won=false){
+ return Math.max(won?1:0,scoreTargets(n).filter(t=>score>=t).length)
+}
+function victoryBursts(g){
+ if(!cleared(g))return []
+ let events=[]
+ for(let i of cells)if(special(g.b[i]))events.push(play(g,i,i,false,true))
+ return events
+}
+function play(g,i,j,tool=false,finale=false){
  let b=g.b,events=[],cut=false
  if(!tool&&!valid(b,i,j))return null
- if(!tool){swap(b,i,j);g.moves--}
+ if(!tool&&!finale){swap(b,i,j);g.moves--}
  let first=true
  for(let loop=0;loop<70;loop++){
   let blocks={...g.blocks},keys=g.keys.slice(),before=b.slice(),ice=g.ice.slice(),hit=new Set(),create=[],convert=[],fx=[],used=new Set()
@@ -427,13 +442,13 @@ function play(g,i,j,tool=false){
   function area(k,r){for(let a of cells)if(Math.abs(X(a)-X(k))<=r&&Math.abs(Y(a)-Y(k))<=r)add(a)}
   function line(k,h){for(let a of lines[h?Y(k):8+X(k)])add(a);fx.push([h?16:6,k])}
   function target(){
-   let open=cells.filter(a=>!hit.has(a)),priority=open.filter(a=>b[a]===10&&blocks[a]?.kind!=='chest'||g.ice[a]||keys.includes(a)),list=priority.length?priority:open.filter(a=>g.goal[b[a]]>0)
+   let open=cells.filter(a=>!hit.has(a)&&(!finale||b[a]>=0&&b[a]<6)),priority=open.filter(a=>b[a]===10&&blocks[a]?.kind!=='chest'||g.ice[a]||keys.includes(a)),list=priority.length?priority:open.filter(a=>g.goal[b[a]]>0)
    if(!list.length)list=open
    return list[pick(g,list.length)]
   }
   function palette(v,color){
    let counts=Array(g.colors).fill(0)
-   for(let a of b)if(a<6)counts[a]++
+   for(let a of b)if(a>=0&&a<6)counts[a]++
    let sorted=counts.map((_,i)=>i).sort((a,b)=>counts[b]-counts[a])
    if(Number.isInteger(color)&&color>=0&&color<6)sorted=[color,...sorted.filter(a=>a!==color)]
    return sorted.slice(0,v===PRISM?2:1)
@@ -482,6 +497,14 @@ function play(g,i,j,tool=false){
     a.forEach(add)
     if(kind)create.push([first&&a.includes(j)?j:first&&a.includes(i)?i:a[Math.floor(a.length/2)],kind])
    }
+  }
+  if(finale){
+   for(let a of hit)if(a!==i&&(b[a]<0||special(b[a])))hit.delete(a)
+   for(let a of hit)b[a]=-1
+   const bonus=100+10*(hit.size-1)
+   g.score+=bonus
+   return {before,ice,keys,blocks,nextBlocks:blocks,nextIce:ice,hit:[...hit],fx,create,convert,
+    after:b.slice(),goal:{...g.goal},score:g.score,bonus,origin:i}
   }
   // Adjacency damage cannot penetrate a shield. Only direct hits can.
   const direct=new Set(hit)

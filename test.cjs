@@ -2,7 +2,8 @@ const fs=require('fs'),assert=require('node:assert/strict')
 const source=fs.readFileSync(__dirname+'/puzzle.js','utf8')
 const {LAST,make,options,play,hint,matches,cleared}=new Function(source+';return {LAST,make,options,play,hint,matches,cleared}')()
 assert.equal(LAST,2000)
-let boards=new Set(),stats=Array.from({length:20},()=>({moves:0,spare:0})),total=0
+const {victoryBursts,scoreTargets,rating,special}=new Function(source+';return {victoryBursts,scoreTargets,rating,special}')()
+let boards=new Set(),stats=Array.from({length:20},()=>({moves:0,spare:0})),total=0,bursts=0
 for(let n=1;n<=LAST;n++){
  let g=make(n),budget=g.moves
  assert.deepEqual(g,make(n))
@@ -25,12 +26,36 @@ for(let n=1;n<=LAST;n++){
   assert.equal(Object.keys(g.blocks).length,g.goal[10]||0)
  }
  assert(cleared(g),'Stage '+n)
+ let original=g.b.slice(),base=g.score,remaining=g.moves
+ let events=victoryBursts(g)
+ bursts+=events.length
+ assert.deepEqual(events.map(e=>e.origin),original.flatMap((v,i)=>special(v)?[i]:[]))
+ for(let e of events){
+  assert.equal(e.before[e.origin],original[e.origin])
+  assert(e.hit.every(i=>e.before[i]>=0&&(i===e.origin||!special(e.before[i]))))
+  base+=100+10*(e.hit.length-1)
+  assert.equal(e.score,base)
+ }
+ assert.equal(g.score,base)
+ assert.equal(g.moves,remaining)
+ assert(!g.b.some(special))
+ assert.deepEqual(victoryBursts(g),[])
+ assert.equal(g.score,base)
+ scoreTargets(n).forEach((v,j)=>assert.equal(rating(n,v),j+1))
  let group=stats[Math.floor((n-1)/100)]
  group.moves+=budget-g.moves;group.spare+=g.moves
  if(n>300)assert(g.moves>=3)
 }
 assert.equal(boards.size,LAST)
-console.log(total,stats)
+console.log(total,stats,bursts,'bonus activations')
+let ending=make(1)
+ending.moves=0;ending.b.fill(0)
+ending.b.splice(0,8,26,8,6,7,9,16,24,25)
+assert.deepEqual(victoryBursts(ending),[])
+ending.goal={0:0}
+assert.equal(victoryBursts(ending).length,8)
+assert.equal(ending.score,8*100+56*10)
+assert.equal(ending.moves,0)
 let patterns=[[16,[16,17,18,19]],[6,[0,8,16,24]],[7,[0,1,2,8,16]],[7,[0,1,2,9,17]],[8,[1,9,17,25,33]],[9,[17,18,25,26]]]
 for(let [type,idx] of patterns){
  let b=Array(64).fill(10);idx.forEach(i=>b[i]=0)
