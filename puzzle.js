@@ -425,6 +425,25 @@ function scoreTargets(n){
 function rating(n,score,won=false){
  return Math.max(won?1:0,scoreTargets(n).filter(t=>score>=t).length)
 }
+// Convert unused moves, reserving existing powers. Overflow uses emptied cells.
+function victoryRounds(g,roll=Math.random){
+ if(!cleared(g))return []
+ const rounds=[]
+ while(g.moves>0||g.b.some(special)){
+  const before=g.b.slice(),eligible=cells.filter(i=>before[i]<6),gifts=[]
+  while(g.moves>0&&eligible.length){
+   const index=eligible.splice(Math.floor(roll()*eligible.length),1)[0]
+   const id=[6,16,7,7,9,9,8,8][Math.floor(roll()*8)]
+   g.b[index]=id
+   gifts.push([index,id])
+   g.moves--
+  }
+  const events=victoryBursts(g)
+  if(!events.length)throw Error('No eligible bonus cells')
+  rounds.push({before,gifts,events})
+ }
+ return rounds
+}
 function victoryBursts(g){
  if(!cleared(g))return []
  let events=[]

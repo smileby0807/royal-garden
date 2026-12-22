@@ -2,7 +2,33 @@ const fs=require('fs'),assert=require('node:assert/strict')
 const source=fs.readFileSync(__dirname+'/puzzle.js','utf8')
 const {LAST,make,options,play,hint,matches,cleared}=new Function(source+';return {LAST,make,options,play,hint,matches,cleared}')()
 assert.equal(LAST,2000)
-const {victoryBursts,scoreTargets,rating,special}=new Function(source+';return {victoryBursts,scoreTargets,rating,special}')()
+const {victoryRounds,victoryBursts,scoreTargets,rating,special}=new Function(source+';return {victoryRounds,victoryBursts,scoreTargets,rating,special}')()
+let converted=0,seed=134
+function verifyRewards(game){
+ const g=structuredClone(game),start=g.score,unused=g.moves,existing=g.b.filter(special).length
+ const rounds=victoryRounds(g,()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296))
+ if(!cleared(g)){assert.deepEqual(g,game);assert.equal(rounds.length,0);return}
+ let expected=start
+ for(let {before,gifts,events} of rounds){
+  let board=before.slice()
+  for(let [i,id] of gifts){
+   assert(board[i]<6);assert([6,16,7,8,9].includes(id))
+   board[i]=id;converted++
+  }
+  assert.deepEqual(events[0].before,board)
+  for(let e of events){
+   assert.deepEqual(e.before,board)
+   assert(special(board[e.origin]))
+   for(let i of e.hit){assert(i===e.origin||board[i]>=0&&board[i]<6);board[i]=-1}
+   expected+=100+(e.hit.length-1)*10
+   assert.equal(e.score,expected)
+  }
+ }
+ assert.equal(rounds.flatMap(r=>r.gifts).length,unused)
+ assert.equal(rounds.flatMap(r=>r.events).length,existing+unused)
+ assert.equal(g.score,expected)
+ assert.equal(g.moves,0);assert(!g.b.some(special));assert.deepEqual(victoryRounds(g),[])
+}
 let boards=new Set(),stats=Array.from({length:20},()=>({moves:0,spare:0})),total=0,bursts=0
 for(let n=1;n<=LAST;n++){
  let g=make(n),budget=g.moves
@@ -26,6 +52,7 @@ for(let n=1;n<=LAST;n++){
   assert.equal(Object.keys(g.blocks).length,g.goal[10]||0)
  }
  assert(cleared(g),'Stage '+n)
+ verifyRewards(g)
  let original=g.b.slice(),base=g.score,remaining=g.moves
  let events=victoryBursts(g)
  bursts+=events.length
@@ -48,6 +75,12 @@ for(let n=1;n<=LAST;n++){
 }
 assert.equal(boards.size,LAST)
 console.log(total,stats,bursts,'bonus activations')
+console.log('Converted remaining moves:',converted)
+let overflow=make(1)
+verifyRewards(overflow)
+overflow.goal={0:0};overflow.b.fill(7);overflow.moves=40;verifyRewards(overflow)
+overflow.moves=0;verifyRewards(overflow)
+overflow.b.fill(2);verifyRewards(overflow)
 let ending=make(1)
 ending.moves=0;ending.b.fill(0)
 ending.b.splice(0,8,26,8,6,7,9,16,24,25)

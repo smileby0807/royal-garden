@@ -206,12 +206,12 @@ function mapPage(page=Math.floor((maxStage()-1)/20)){
  for(let i=page*20+1;i<=page*20+20;i++)html+=i>unlocked?'<button disabled class="'+(i%10?'':i%50?'orange':'pink')+'">'+i+'</button>':btn(i+(D.won[i]?starsFor(i,D.won[i])+'<small class="record">'+formatScore(D.won[i])+'</small>':''),'begin('+i+')',D.won[i]?'green':i%10?'':i%50?'orange':'pink')
  modal('스테이지',html+'</div>')
 }
-function settings(){modal('설정',btn('음악 · 효과음　'+(D.sound?'켜짐':'꺼짐'),'toggle()')+btn('게임 설명서','guide()')+'<p>Royal Garden 1.2.0　·　Made by Arizin</p>')}
+function settings(){modal('설정',btn('음악 · 효과음　'+(D.sound?'켜짐':'꺼짐'),'toggle()')+btn('게임 설명서','guide()')+'<p>Royal Garden 1.2.1　·　Made by Arizin</p>')}
 function toggle(){D.sound=!D.sound;soundOn();note(880);save();G?pause():settings()}
 function guide(){
  if(busy)return
  let rows=[[6,'가로·세로 4개','로켓이 한 줄을 지워요.'],[8,'일렬로 5개 이상','무지개 구슬과 바꾼 조각의 색을 모두 지워요.'],[7,'L자 · T자 · 십자','폭탄으로 주변 5×5칸을 지워요.'],[24,'슈퍼 폭탄 · 6개 T자 또는 L자','중심에서 7×7칸을 공격해요.'],[25,'슈퍼 무지개 · 일렬 6개 이상','바꾼 색과 가장 많은 다른 색을 지워요. 탭하면 가장 많은 두 색을 지워요.'],[26,'왕관 폭탄 · 7개 이상 교차','보드 전체를 한 번 공격해요.'],[9,'2×2 사각형','프로펠러가 미션 대상을 찾아가요.'],[10,'나무 상자','옆에서 조각을 없애거나 특수 아이템을 써요.'],[11,'얼음 · 21부터 2겹','얼음 위에서 두 번 맞추세요.'],[18,'41 · 3단 나무 상자','옆에서 3번 맞추면 깨져요.'],[19,'61 · 철제 금고','옆에서 맞추거나 직접 공격해 4번 타격하세요.'],[20,'81 · 덩굴','한 수 동안 덩굴을 자르지 않으면 한 칸 번져요. 최대 5칸까지 자라요.'],[21,'101 · 보물상자','열쇠 표시가 있는 칸을 모두 지우면 열려요.'],[22,'131 · 강화 방벽','5번 맞혀야 깨져요.'],[23,'161 · 방패','로켓, 폭탄, 프로펠러 또는 무지개 구슬 2개로 직접 공격하세요.']]
- modal('게임 설명서','<p>옆 칸으로 밀거나 두 칸을 차례로 눌러 같은 조각 3개 이상을 모으세요. 이동 횟수 안에 위쪽 목표를 모두 달성하면 성공!</p>'+rows.map(([i,a,b])=>'<div class="entry">'+icon(i,46)+'<div>'+a+'<small>'+b+'</small></div></div>').join('')+'<p>클리어하면 평가 별을 최소 1개 받아요. 점수에 따라 최대 3개까지 채울 수 있어요. 정원 꾸미기용 별은 첫 성공 때 1개만 받아요. 남은 특수 조각은 하나당 100점, 추가로 지운 일반 조각은 한 칸당 10점이에요.</p><p>나무 상자 목표에는 모든 장애물이 포함돼요. 숫자는 남은 타격 횟수예요. 191~203에서는 모든 종류가 함께 나와요. 201~203의 첫 힌트를 따라 새 조합을 만들어 보세요.</p><p>특수 아이템은 한 번 눌러도 발동해요. 두 개를 서로 밀어 합쳐 보세요. 무지개 구슬과 로켓 또는 폭탄을 합치면 같은 색 조각이 특수 조각으로 변한 뒤 차례로 터져요. 무지개 구슬 두 개를 합치면 보드 전체가 사라져요.</p>'+btn('확인','hide()','green'))
+ modal('게임 설명서','<p>옆 칸으로 밀거나 두 칸을 차례로 눌러 같은 조각 3개 이상을 모으세요. 이동 횟수 안에 위쪽 목표를 모두 달성하면 성공!</p>'+rows.map(([i,a,b])=>'<div class="entry">'+icon(i,46)+'<div>'+a+'<small>'+b+'</small></div></div>').join('')+'<p>클리어하면 평가 별을 최소 1개 받아요. 점수에 따라 최대 3개까지 채울 수 있어요. 정원 꾸미기용 별은 첫 성공 때 1개만 받아요. 성공하면 남은 이동 1회마다 일반 조각 하나가 무작위 특수 조각으로 변해요. 기존 특수 조각도 함께 터져요. 특수 조각은 하나당 100점, 추가로 지운 일반 조각은 한 칸당 10점이에요.</p><p>나무 상자 목표에는 모든 장애물이 포함돼요. 숫자는 남은 타격 횟수예요. 191~203에서는 모든 종류가 함께 나와요. 201~203의 첫 힌트를 따라 새 조합을 만들어 보세요.</p><p>특수 아이템은 한 번 눌러도 발동해요. 두 개를 서로 밀어 합쳐 보세요. 무지개 구슬과 로켓 또는 폭탄을 합치면 같은 색 조각이 특수 조각으로 변한 뒤 차례로 터져요. 무지개 구슬 두 개를 합치면 보드 전체가 사라져요.</p>'+btn('확인','hide()','green'))
 }
 function pause(){
  if(busy||over)return
@@ -246,16 +246,16 @@ function selectTool(i){
  tool=tool===i?-1:i;chosen=-1;tip=null;hud();draw()
 }
 function reveal(){if(busy||over)return;tool=chosen=-1;tip=hint(G);hud();note(780);draw()}
-function finish(bonus=0,count=0){
+function finish(bonus=0,count=0,unused=0){
  over=true;let n=G.n,win=cleared(G),first=!D.won[n]
  if(first)D.run=null
  if(win){
- let reward=first?70+Math.min(++D.streak,5)*10+G.moves*3:15
+ let reward=first?70+Math.min(++D.streak,5)*10+unused*3:15
  D.coins+=reward;if(first)D.stars++
  const previous=D.won[n]||0
  D.won[n]=Math.max(D.won[n]||0,G.score);save()
  chime([523,659,784,1046,1318,1568]);celebrate()
- modal('스테이지 '+n+' 성공!','<div class="award">'+starsFor(n,G.score)+'</div><div class="totalScore">'+formatScore(G.score)+'점</div>'+(bonus?'<p class="bonusText">기본 '+formatScore(G.score-bonus)+'점 · 특수 조각 '+count+'개 +'+formatScore(bonus)+'점</p>':'')+'<p>'+(previous&&G.score>previous?'최고 기록 갱신!　':'')+'최고 '+formatScore(D.won[n])+'점</p><p>'+(first?icon(2,38)+' +1　':'')+icon(12,37)+' +'+reward+'</p><p>'+'연속 성공 '+D.streak+'회</p><p>무지개 축제　'+fairDay().points+' / 15점</p>'+(n===LAST?'<p>왕실 정원의 모든 스테이지를 완성했어요!</p>':btn('다음 스테이지　▶','begin('+(n+1)+')','primary'))+btn('정원 꾸미기','home();garden();decorate()')+btn('메인 화면','home()'),'')
+ modal('스테이지 '+n+' 성공!','<div class="award">'+starsFor(n,G.score)+'</div><div class="totalScore">'+formatScore(G.score)+'점</div>'+(bonus?'<p class="bonusText">'+(unused?'남은 이동 '+unused+'회 → 특수 조각 '+unused+'개 추가<br>':'')+'기본 '+formatScore(G.score-bonus)+'점 · 특수 조각 '+count+'개 +'+formatScore(bonus)+'점</p>':'')+'<p>'+(previous&&G.score>previous?'최고 기록 갱신!　':'')+'최고 '+formatScore(D.won[n])+'점</p><p>'+(first?icon(2,38)+' +1　':'')+icon(12,37)+' +'+reward+'</p><p>'+'연속 성공 '+D.streak+'회</p><p>무지개 축제　'+fairDay().points+' / 15점</p>'+(n===LAST?'<p>왕실 정원의 모든 스테이지를 완성했어요!</p>':btn('다음 스테이지　▶','begin('+(n+1)+')','primary'))+btn('정원 꾸미기','home();garden();decorate()')+btn('메인 화면','home()'),'')
  }else{
  if(first)D.streak=0;save();note(320,.5,.07,'triangle',120)
  modal('이동 횟수를 다 썼어요',icon(15,94)+'<p>'+formatScore(G.score)+'점　·　최고 '+formatScore(D.won[n]||0)+'점</p><p>특수 아이템을 합쳐 보세요!</p>'+btn('다시 도전','begin('+n+',true)','primary')+btn('메인 화면','home()'),'')
@@ -503,10 +503,10 @@ function timeline(e){
  let end=Math.max(...delay.values())+200
  return {delay,changed,created,rays,targets,start,end,beats,effects}
 }
-async function burst(e,chain){
+async function burst(e,chain,cap=650){
  let {delay,changed,created,rays,targets,start,end,beats,effects}=timeline(e)
  let blocks={...e.blocks},keys=e.keys.slice(),show=e.before.slice(),ice=e.ice.slice(),sounded=new Set(),last=-100,collected=false
- let total=start+end,fast=e.bonus?Math.min(.85,650/total):chain>=3&&!targets.length ? .78 : 1
+ let total=start+end,fast=e.bonus?Math.min(.85,cap/total):chain>=3&&!targets.length ? .78 : 1
  let initial=shownScore
  if(changed.size)$('message').textContent='빛나는 '+changed.size+'칸이 특수 조각으로 변해요!'
  else if(!e.bonus&&targets.length)$('message').textContent='빛나는 '+targets.length+'칸을 차례로 지워요!'
@@ -595,6 +595,48 @@ async function burst(e,chain){
   }
  })
 }
+async function dealGifts(round,remaining){
+ const {before,gifts}=round
+ if(!gifts.length)return
+ const gap=Math.min(155,1800/gifts.length),flight=300,span=flight+gap*(gifts.length-1)+190
+ const start=$('moves').getBoundingClientRect(),dest=tiles.getBoundingClientRect()
+ const sx=start.left+start.width/2,sy=start.top+start.height/2
+ const board=before.slice(),sparks=[]
+ let sent=0
+ $('message').textContent='남은 이동 '+remaining+'회 · 보너스 변신!'
+ $('moves').style.color='#a84906'
+ try{
+  await tween(span,t=>{
+   let ms=t*span
+   while(sent<gifts.length&&ms>=sent*gap){
+    let [i,id]=gifts[sent]
+    const el=document.createElement('canvas')
+    el.width=el.height=120
+    const size=dest.width/7
+    el.style.cssText='position:fixed;pointer-events:none;z-index:8;left:0;top:0;width:'+size+'px;height:'+size+'px;filter:drop-shadow(0 0 6px #fff471)'
+    sprite(el.getContext('2d'),id,60,60,116)
+    document.body.append(el);sparks.push(el)
+    note(440*2**((sent%12)/12),.18,.045,'sine',880)
+    sent++
+    $('moves').textContent=remaining-sent
+    $('message').textContent='이동 보너스　'+sent+' / '+gifts.length+'개 생성'
+   }
+   for(let k=0;k<sent;k++){
+    let [i,id]=gifts[k],f=Math.min(1,(ms-gap*k)/flight)
+    if(f>=1){board[i]=id;sparks[k].hidden=true;continue}
+    let x=dest.left+px(i)/1024*dest.width,y=dest.top+py(i)/1024*dest.height
+    let u=sx+(x-sx)*f,v=sy+(y-sy)*f-46*Math.sin(f*Math.PI)
+    sparks[k].style.transform='translate('+u+'px,'+v+'px) translate(-50%,-50%) scale('+(.35+.65*f+.36*Math.sin(Math.PI*f))+') rotate('+(f-1)*90+'deg)'
+   }
+   draw(board,G.ice,{})
+   for(let k=0;k<sent;k++){
+    const [i]=gifts[k],age=ms-k*gap-flight
+    if(age<0)highlight(i,'#fff594',7)
+    else if(age<250)ring(i,ms,'#fff08e')
+   }
+  })
+ }finally{sparks.forEach(el=>el.remove())}
+}
 async function move(i,j,hammer=false){
  if(busy||over)return
  let oldBlocks={...G.blocks},oldKeys=G.keys,prev=G.b.slice(),oldIce=G.ice.slice()
@@ -637,27 +679,37 @@ async function move(i,j,hammer=false){
  draw(e.after,postIce,{from,t:f,blocks:e.nextBlocks,keys:e.nextKeys})
  })
  }
- let base=G.score,finale=victoryBursts(G)
- if(finale.length){
+ const base=G.score,unused=G.moves,rounds=victoryRounds(G)
+ const total=rounds.reduce((sum,r)=>sum+r.events.length,0)
+ let remaining=unused,activated=0
+ if(total){
   $('message').classList.add('finale')
-  $('message').textContent='클리어! 남은 특수 조각 '+finale.length+'개'
+  $('moves').textContent=unused
   chime([523,659,784,1046])
-  await tween(480,t=>{
+  for(let round of rounds){
+   const finale=round.events
+   await dealGifts(round,remaining)
+   remaining-=round.gifts.length
+   $('moves').textContent=remaining
+   $('message').textContent='클리어! 특수 조각 '+finale.length+'개 발동!'
+   await tween(480,t=>{
    draw(finale[0].before)
    for(let e of finale)ring(e.origin,t*480,'#fff58a')
   })
-  for(let [index,e] of finale.entries()){
+  for(let e of finale){
+   const index=activated++
    let id=e.before[e.origin],name=powerNames[id]||({7:'폭탄',8:'무지개 구슬',9:'프로펠러'})[id]||'로켓'
-   $('message').textContent='보너스 '+(index+1)+' / '+finale.length+'　'+name+' +'+e.bonus+'점'
+   $('message').textContent='보너스 '+(index+1)+' / '+total+'　'+name+' +'+e.bonus+'점'
    note(523*2**(Math.min(index,12)/12),.3,.065)
-   await burst(e,index+1)
+   await burst(e,index+1,Math.max(210,5200/total))
    displayPoints(e.score)
+  }
   }
   $('message').textContent='보너스 합계 +'+formatScore(G.score-base)+'점'
   await tween(430,()=>{})
  }
  busy=false;idle=performance.now();hud();draw();displayPoints(G.score,cleared(G))
- if(cleared(G)||G.moves<=0)finish(G.score-base,finale.length)
+ if(cleared(G)||G.moves<=0)finish(G.score-base,total,unused)
  else {if(!D.won[G.n])D.run=structuredClone(G);save()}
 }
 function point(e){
