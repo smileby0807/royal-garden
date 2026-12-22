@@ -174,11 +174,13 @@ function plant(i){
  D.lots.push(i);D.stars-=cost[i];save();garden();chime([523,659,784,988,1046])
 }
 function mapPage(page=Math.floor((maxStage()-1)/20)){
- let html='<div class="row">'+btn('‹','mapPage('+Math.max(0,page-1)+')')+'<div>스테이지 '+(page*20+1)+' – '+(page*20+20)+'</div>'+btn('›','mapPage('+Math.min(LAST/20-1,page+1)+')')+'</div><p>완료 '+Object.keys(D.won).length+' / '+LAST+'　·　주황 어려움 · 분홍 초고난도</p><div class="grid">'
- for(let i=page*20+1;i<=page*20+20;i++)html+=i>maxStage()?'<button disabled class="'+(i%10?'':i%50?'orange':'pink')+'">'+i+'</button>':btn(i+(D.won[i]?'<small>★</small>':''),'begin('+i+')',D.won[i]?'green':i%10?'':i%50?'orange':'pink')
- modal('스테이지',html+'</div>'+btn('현재 스테이지','mapPage('+Math.floor((maxStage()-1)/20)+')'))
+ const unlocked=maxStage()
+ const ranges=Array.from({length:LAST/100},(_,i)=>'<option value="'+(i*5)+'" '+(i===Math.floor(page/5)?'selected':'')+'>'+(100*i+1)+' – '+(100*i+100)+'</option>').join('')
+ let html='<div class="jump">구간 이동 <select aria-label="스테이지 구간" onchange="mapPage(Number(this.value))">'+ranges+'</select>'+btn('현재 위치','mapPage()')+'</div><div class="row">'+btn('‹','mapPage('+Math.max(0,page-1)+')')+'<div>스테이지 '+(page*20+1)+' – '+(page*20+20)+'</div>'+btn('›','mapPage('+Math.min(LAST/20-1,page+1)+')')+'</div><p>완료 '+Object.keys(D.won).length+' / '+LAST+'　·　주황 어려움 · 분홍 초고난도</p><div class="grid">'
+ for(let i=page*20+1;i<=page*20+20;i++)html+=i>unlocked?'<button disabled class="'+(i%10?'':i%50?'orange':'pink')+'">'+i+'</button>':btn(i+(D.won[i]?'<small>★</small>':''),'begin('+i+')',D.won[i]?'green':i%10?'':i%50?'orange':'pink')
+ modal('스테이지',html+'</div>')
 }
-function settings(){modal('설정',btn('음악 · 효과음　'+(D.sound?'켜짐':'꺼짐'),'toggle()')+btn('게임 설명서','guide()')+'<p>Royal Garden　·　Made by Arizin</p>')}
+function settings(){modal('설정',btn('음악 · 효과음　'+(D.sound?'켜짐':'꺼짐'),'toggle()')+btn('게임 설명서','guide()')+'<p>Royal Garden 1.1.0　·　Made by Arizin</p>')}
 function toggle(){D.sound=!D.sound;soundOn();note(880);save();G?pause():settings()}
 function guide(){
  if(busy)return

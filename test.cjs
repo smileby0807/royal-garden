@@ -1,15 +1,23 @@
 const fs=require('fs'),assert=require('node:assert/strict')
 const source=fs.readFileSync(__dirname+'/puzzle.js','utf8')
-const {make,options,play,hint,matches,cleared}=new Function(source+';return {make,options,play,hint,matches,cleared}')()
-let boards=new Set()
-for(let n=1;n<=300;n++){
- let g=make(n)
+const {LAST,make,options,play,hint,matches,cleared}=new Function(source+';return {LAST,make,options,play,hint,matches,cleared}')()
+assert.equal(LAST,2000)
+let boards=new Set(),stats=Array.from({length:20},()=>({moves:0,spare:0})),total=0
+for(let n=1;n<=LAST;n++){
+ let g=make(n),budget=g.moves
+ assert.deepEqual(g,make(n))
+ assert(g.moves>0&&g.moves<=40)
+ assert(Object.keys(g.goal).length<=4)
  assert.equal(matches(g.b).length,0)
  assert(options(g.b).length)
  boards.add(JSON.stringify(g.b))
  while(g.moves>0&&!cleared(g)){
+  if(g.moves===budget-1)g=JSON.parse(JSON.stringify(g))
   let move=hint(g);assert(move);let steps=play(g,...move)
-  assert(steps.length>0)
+  total++;assert(steps.length>0)
+  assert(Object.values(g.goal).every(x=>Number.isInteger(x)&&x>=0))
+  assert(g.keys.every(i=>g.b[i]!==10))
+  assert(g.ice.every((v,i)=>!v||g.b[i]!==10))
   assert(!g.b.includes(-1));assert(!matches(g.b).length)
   assert.equal(g.goal[10]||0,g.b.filter(v=>v===10).length)
   assert.equal(g.goal[11]||0,g.ice.filter(Boolean).length)
@@ -17,8 +25,12 @@ for(let n=1;n<=300;n++){
   assert.equal(Object.keys(g.blocks).length,g.goal[10]||0)
  }
  assert(cleared(g),'Stage '+n)
+ let group=stats[Math.floor((n-1)/100)]
+ group.moves+=budget-g.moves;group.spare+=g.moves
+ if(n>300)assert(g.moves>=3)
 }
-assert.equal(boards.size,300)
+assert.equal(boards.size,LAST)
+console.log(total,stats)
 let patterns=[[16,[16,17,18,19]],[6,[0,8,16,24]],[7,[0,1,2,8,16]],[7,[0,1,2,9,17]],[8,[1,9,17,25,33]],[9,[17,18,25,26]]]
 for(let [type,idx] of patterns){
  let b=Array(64).fill(10);idx.forEach(i=>b[i]=0)
@@ -35,7 +47,7 @@ for(let a of [6,7,8,9,16,24,25,26])for(let b of [6,7,8,9,16,24,25,26]){
  if(a===8&&b===8)assert.equal(e.hit.length,64)
  assert(!matches(g.b).length)
 }
-console.log('PASS - 300 unique stages, 6 base shapes, rainbow tutorial, 64 ordered special pairs')
+console.log('PASS - 2000 unique stages, 6 base shapes, rainbow tutorial, 64 ordered special pairs')
 const {addBlock,options:legal}=new Function(source+';return {addBlock,options}')()
 for(let [kind,hp] of [['crate',3],['safe',4],['wall',5]]){
  let g=make(1)

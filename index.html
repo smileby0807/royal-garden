@@ -116,6 +116,12 @@ h2{font-size:23px;color:#fff6c4;background:linear-gradient(#139e94,#036077);bord
 #chant{top:3%;font-size:clamp(19px,5cqw,31px);z-index:2}
 @media(min-aspect-ratio:11/10){#chant{top:2%;left:32%;transform:translateX(-50%)}}
 @media(max-height:530px){#festival{top:52%}#festival canvas{margin-top:-18px}}
+.jump{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 15px;font-size:13px}
+.jump select{padding:6px;font:700 16px Arial;border:2px solid #e7af4c;border-radius:10px;color:#563326;background:#fff9e5}
+.jump button{padding:5px 8px;font-size:13px}
+.grid button{font-size:clamp(13px,4vw,17px)}
+.grid button:disabled{filter:saturate(.52);opacity:.65}
+@media(max-width:355px){.jump{font-size:0;gap:2px}.jump select{flex:1}.grid{gap:9px 6px}.grid button{padding:0}.panel p{font-size:11px;word-break:keep-all}}
 </style>
 <body>
 <main id="home">
@@ -134,3 +140,4 @@ h2{font-size:23px;color:#fff6c4;background:linear-gradient(#139e94,#036077);bord
 </main>
 <div id="shade" hidden><section class="panel" id="panel"></section></div>
 <script src="puzzle.js"></script><script src="garden.js"></script></body></html>
+
